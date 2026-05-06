@@ -1,0 +1,66 @@
+import { createContext, useContext, useState, useCallback } from "react";
+import products from "../data/products";
+import { getRecommendations, getMockRecommendations } from "../services/openai";
+
+export const AppContext = createContext(null);
+
+export function AppProvider({ children }) {
+  const [apiKey, setApiKey]               = useState("");
+  const [recommendations, setRecommendations] = useState([]);
+  const [aiSummary, setAiSummary]         = useState("");
+  const [isLoading, setIsLoading]         = useState(false);
+  const [error, setError]                 = useState(null);
+  const [lastQuery, setLastQuery]         = useState("");
+
+  const isDemoMode = !apiKey.trim();
+
+  const fetchRecommendations = useCallback(
+    async (query) => {
+      if (!query.trim()) return;
+      setIsLoading(true);
+      setError(null);
+      setLastQuery(query);
+      try {
+        const result = isDemoMode
+          ? await getMockRecommendations(query, products)
+          : await getRecommendations(query, products, apiKey);
+        setRecommendations(result.recommendations);
+        setAiSummary(result.summary);
+      } catch (err) {
+        setError(err.message || "Something went wrong. Please try again.");
+        setRecommendations([]);
+        setAiSummary("");
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [apiKey, isDemoMode]
+  );
+
+  const clearRecommendations = useCallback(() => {
+    setRecommendations([]);
+    setAiSummary("");
+    setError(null);
+    setLastQuery("");
+  }, []);
+
+  return (
+    <AppContext.Provider
+      value={{
+        products,
+        apiKey,
+        recommendations,
+        aiSummary,
+        isLoading,
+        error,
+        isDemoMode,
+        lastQuery,
+        setApiKey,
+        fetchRecommendations,
+        clearRecommendations,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+}
