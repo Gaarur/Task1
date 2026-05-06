@@ -125,6 +125,11 @@
   color: var(--amber-700);
   border: 1px solid var(--amber-200);
 }
+.badge--provider {
+  background: var(--green-50);
+  color: var(--green-600);
+  border: 1px solid #bbf7d0;
+}
 
 .tag {
   display: inline-block;
@@ -546,6 +551,40 @@
   font-size: 0.875rem; color: var(--text-500);
   margin-bottom: 1.25rem; line-height: 1.6;
 }
+/* Provider selector */
+.provider-selector {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+.provider-btn {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  background: var(--bg-alt);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-500);
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: var(--font-body);
+  text-align: center;
+}
+.provider-btn:hover { border-color: var(--text-300); color: var(--text-700); background: var(--bg-hover); }
+.provider-btn--active {
+  background: var(--text-900);
+  border-color: var(--text-900);
+  color: var(--text-inv);
+}
+.provider-btn__label { display: block; }
+
+.form-hint {
+  font-size: 0.74rem;
+  color: var(--text-300);
+  margin-top: 0.35rem;
+}
+
 .form-group { margin-bottom: 1.25rem; }
 .form-label {
   display: block;

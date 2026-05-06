@@ -1,19 +1,12 @@
 import { useApp } from "../context/useApp";
 
-/**
- * Panel displaying the AI's recommendation summary and status.
- * Appears after a user submits a query.
- */
 export default function RecommendationPanel() {
-  const { recommendations, aiSummary, isLoading, error, lastQuery, clearRecommendations } =
-    useApp();
+  const { recommendations, aiSummary, isLoading, error, lastQuery, clearRecommendations } = useApp();
 
-  // Don't render if there's nothing to show
   if (!isLoading && !aiSummary && !error) return null;
 
   return (
     <section className="recommendation-panel" id="recommendation-panel">
-      {/* Loading state */}
       {isLoading && (
         <div className="recommendation-panel__loading">
           <div className="ai-loader">
@@ -21,13 +14,10 @@ export default function RecommendationPanel() {
             <span className="ai-loader__dot" />
             <span className="ai-loader__dot" />
           </div>
-          <p className="recommendation-panel__loading-text">
-            Analyzing your preferences…
-          </p>
+          <p className="recommendation-panel__loading-text">Analyzing your preferences…</p>
         </div>
       )}
 
-      {/* Error state */}
       {error && !isLoading && (
         <div className="recommendation-panel__error">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -42,7 +32,6 @@ export default function RecommendationPanel() {
         </div>
       )}
 
-      {/* Success state */}
       {aiSummary && !isLoading && (
         <div className="recommendation-panel__result">
           <div className="recommendation-panel__header">
@@ -52,11 +41,7 @@ export default function RecommendationPanel() {
               </svg>
               AI Recommendations
             </div>
-            <button
-              className="btn btn--ghost btn--small"
-              onClick={clearRecommendations}
-              id="clear-recommendations"
-            >
+            <button className="btn btn--ghost btn--small" onClick={clearRecommendations} id="clear-recommendations">
               Clear
             </button>
           </div>
@@ -74,9 +59,7 @@ export default function RecommendationPanel() {
               <span className="recommendation-panel__stat">
                 <strong>{recommendations.length}</strong> product{recommendations.length !== 1 ? "s" : ""} recommended
               </span>
-              <span className="recommendation-panel__hint">
-                ↓ Scroll down to see highlighted products
-              </span>
+              <span className="recommendation-panel__hint">↓ See recommended products below</span>
             </div>
           )}
         </div>

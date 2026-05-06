@@ -1,5 +1,13 @@
-const GROK_API_URL = "https://api.x.ai/v1/chat/completions";
-const MODEL = "grok-2-1212";
+const PROVIDERS = {
+  openai: {
+    url: "https://api.openai.com/v1/chat/completions",
+    model: "gpt-3.5-turbo",
+  },
+  grok: {
+    url: "https://api.x.ai/v1/chat/completions",
+    model: "grok-2",
+  },
+};
 
 function buildSystemPrompt(products) {
   const catalog = products.map((p) => ({
@@ -25,15 +33,17 @@ RESPOND ONLY with valid JSON (no markdown):
 }`;
 }
 
-export async function getRecommendations(userQuery, products, apiKey) {
-  const response = await fetch(GROK_API_URL, {
+export async function getRecommendations(userQuery, products, apiKey, provider = "openai") {
+  const { url, model } = PROVIDERS[provider] || PROVIDERS.openai;
+
+  const response = await fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: MODEL,
+      model,
       messages: [
         { role: "system", content: buildSystemPrompt(products) },
         { role: "user", content: userQuery },
@@ -45,12 +55,13 @@ export async function getRecommendations(userQuery, products, apiKey) {
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
-    throw new Error(error?.error?.message || `Grok API error: ${response.status}`);
+    const providerName = provider === "grok" ? "Grok" : "OpenAI";
+    throw new Error(error?.error?.message || `${providerName} API error: ${response.status}`);
   }
 
   const data = await response.json();
   const content = data.choices?.[0]?.message?.content;
-  if (!content) throw new Error("No response from Grok model.");
+  if (!content) throw new Error("No response from AI model.");
 
   try {
     const parsed = JSON.parse(content);
@@ -61,6 +72,23 @@ export async function getRecommendations(userQuery, products, apiKey) {
   } catch {
     return { recommendations: [], summary: content };
   }
+}
+
+export async function testApiKey(apiKey, provider = "openai") {
+  const { url, model } = PROVIDERS[provider] || PROVIDERS.openai;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      messages: [{ role: "user", content: "Hi" }],
+      max_tokens: 5,
+    }),
+  });
+  return response;
 }
 
 function extractMaxPrice(query) {
@@ -176,7 +204,7 @@ function scoreProducts(query, products) {
 export async function getMockRecommendations(userQuery, products) {
   await new Promise((r) => setTimeout(r, 1400));
 
-  const scored  = scoreProducts(userQuery, products);
+  const scored   = scoreProducts(userQuery, products);
   const eligible = scored.filter((r) => r.score > 0);
 
   if (eligible.length === 0) {
@@ -196,7 +224,7 @@ export async function getMockRecommendations(userQuery, products) {
     };
   }
 
-  const top = eligible.slice(0, 4);
+  const top        = eligible.slice(0, 4);
   const maxPrice   = extractMaxPrice(userQuery.toLowerCase());
   const categories = detectCategories(userQuery.toLowerCase());
 
@@ -209,12 +237,12 @@ export async function getMockRecommendations(userQuery, products) {
     };
   });
 
-  const catLabel   = categories.length > 0 ? categories.join("/") : "product";
+  const catLabel    = categories.length > 0 ? categories.join("/") : "product";
   const budgetLabel = maxPrice ? ` under $${maxPrice}` : "";
-  const summary    = `Here ${recommendations.length === 1 ? "is" : "are"} my top ${recommendations.length} ${catLabel} recommendation${recommendations.length > 1 ? "s" : ""}${budgetLabel}, ranked by best overall fit. ${recommendations.length < 3 ? "Only a few products clearly matched your criteria." : ""}`.trim();
+  const summary     = `Here ${recommendations.length === 1 ? "is" : "are"} my top ${recommendations.length} ${catLabel} recommendation${recommendations.length > 1 ? "s" : ""}${budgetLabel}, ranked by best overall fit. ${recommendations.length < 3 ? "Only a few products clearly matched your criteria." : ""}`.trim();
 
   return {
     recommendations,
-    summary: summary + " (Demo Mode — add your Grok API key for smarter AI recommendations.)",
+    summary: summary + " (Demo Mode — add an API key for smarter AI recommendations.)",
   };
 }

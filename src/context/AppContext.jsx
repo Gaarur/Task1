@@ -5,12 +5,13 @@ import { getRecommendations, getMockRecommendations } from "../services/openai";
 export const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  const [apiKey, setApiKey]               = useState("");
+  const [apiKey, setApiKey]                   = useState("");
+  const [provider, setProvider]               = useState("openai");
   const [recommendations, setRecommendations] = useState([]);
-  const [aiSummary, setAiSummary]         = useState("");
-  const [isLoading, setIsLoading]         = useState(false);
-  const [error, setError]                 = useState(null);
-  const [lastQuery, setLastQuery]         = useState("");
+  const [aiSummary, setAiSummary]             = useState("");
+  const [isLoading, setIsLoading]             = useState(false);
+  const [error, setError]                     = useState(null);
+  const [lastQuery, setLastQuery]             = useState("");
 
   const isDemoMode = !apiKey.trim();
 
@@ -23,7 +24,7 @@ export function AppProvider({ children }) {
       try {
         const result = isDemoMode
           ? await getMockRecommendations(query, products)
-          : await getRecommendations(query, products, apiKey);
+          : await getRecommendations(query, products, apiKey, provider);
         setRecommendations(result.recommendations);
         setAiSummary(result.summary);
       } catch (err) {
@@ -34,7 +35,7 @@ export function AppProvider({ children }) {
         setIsLoading(false);
       }
     },
-    [apiKey, isDemoMode]
+    [apiKey, provider, isDemoMode]
   );
 
   const clearRecommendations = useCallback(() => {
@@ -49,6 +50,7 @@ export function AppProvider({ children }) {
       value={{
         products,
         apiKey,
+        provider,
         recommendations,
         aiSummary,
         isLoading,
@@ -56,6 +58,7 @@ export function AppProvider({ children }) {
         isDemoMode,
         lastQuery,
         setApiKey,
+        setProvider,
         fetchRecommendations,
         clearRecommendations,
       }}

@@ -1,7 +1,3 @@
-/**
- * Individual product card with glassmorphism effect,
- * rating display, feature tags, and recommendation badge.
- */
 export default function ProductCard({ product, recommendation }) {
   const isRecommended = !!recommendation;
 
@@ -20,9 +16,7 @@ export default function ProductCard({ product, recommendation }) {
       )}
 
       <div className="product-card__image">
-        <span className="product-card__emoji" aria-hidden="true">
-          {product.image}
-        </span>
+        <span className="product-card__emoji" aria-hidden="true">{product.image}</span>
         <span className="product-card__category">{product.category}</span>
       </div>
 
@@ -30,10 +24,7 @@ export default function ProductCard({ product, recommendation }) {
         <div className="product-card__header">
           <span className="product-card__brand">{product.brand}</span>
           <div className="product-card__rating" title={`${product.rating} out of 5`}>
-            <span className="product-card__stars">
-              {"★".repeat(Math.floor(product.rating))}
-              {product.rating % 1 >= 0.5 ? "½" : ""}
-            </span>
+            <span className="product-card__stars">{"★".repeat(Math.floor(product.rating))}{product.rating % 1 >= 0.5 ? "½" : ""}</span>
             <span className="product-card__rating-num">{product.rating}</span>
           </div>
         </div>
@@ -43,9 +34,7 @@ export default function ProductCard({ product, recommendation }) {
 
         <div className="product-card__features">
           {product.features.slice(0, 3).map((f) => (
-            <span key={f} className="tag">
-              {f}
-            </span>
+            <span key={f} className="tag">{f}</span>
           ))}
           {product.features.length > 3 && (
             <span className="tag tag--more">+{product.features.length - 3}</span>
